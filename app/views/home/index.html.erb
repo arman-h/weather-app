@@ -1,0 +1,19 @@
+<section class="bg-white p-8 rounded-md shadow-lg flex flex-col gap-8">
+  <h1 class="text-3xl font-medium">Weather Forecast</h1>
+  <%=
+    form_with(url: forecast_path, method: :post, data: { turbo: false }, class: "grid grid-cols-3 gap-4") do |f|
+      concat(
+        f.text_field(:zip,
+          placeholder: "Enter a 5-digit ZIP code",
+          class: "col-span-2 bg-gray-100 text-black text-lg p-4 rounded-md",
+          required: true
+        )
+      )
+      concat(
+        f.submit("Get Weather Forecast",
+          class: "col-span-1 bg-blue-600 hover:bg-green-600 text-white text-lg p-4 rounded-md font-semibold cursor-pointer duration-300"
+        )
+      )
+    end
+  %>
+</section>

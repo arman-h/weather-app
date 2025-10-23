@@ -1,0 +1,105 @@
+<section class="bg-white p-8 rounded-md shadow-lg flex flex-col gap-8">
+  <div class="flex items-center justify-between gap-4 flex-wrap">
+    <h1 class="text-3xl font-medium">Weather Forecast for <%= @weather_data[:location_name] %> (<%= @weather_data[:zip_code] %>)</h1>
+    <% if @weather_data[:from_cache] %>
+      <span class="bg-yellow-100 text-yellow-800 text-sm font-medium px-3 py-1.5 rounded-full border border-yellow-300">
+        Cached Data
+      </span>
+    <% else %>
+      <span class="bg-green-100 text-green-800 text-sm font-medium px-3 py-1.5 rounded-full border border-green-300">
+        Live Data
+      </span>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <h2 class="text-2xl font-bold">Coordinates</h2>
+    <p class="text-lg font-medium"><%= @weather_data[:location] %></p>
+  </div>
+
+  <% if @weather_data[:temperature][:fahrenheit] %>
+    <div class="flex flex-col gap-4">
+      <h2 class="text-2xl font-bold">Today's Forecast</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div>
+          <h3 class="font-medium">Temperature</h3>
+          <p class="text-lg font-bold"><%= @weather_data.dig(:temperature, :fahrenheit)&.round(1) %>°F</p>
+        </div>
+        <div>
+          <h3 class="font-medium">Description</h3>
+          <p class="text-lg font-bold"><%= @weather_data[:description] %></p>
+        </div>
+        <div>
+          <h3 class="font-medium">Humidity</h3>
+          <p class="text-lg font-bold"><%= @weather_data[:humidity]&.round %>%</p>
+        </div>
+        <div>
+          <h3 class="font-medium">Wind Speed</h3>
+          <p class="text-lg font-bold"><%= @weather_data[:wind_speed]&.round(1) %> km/h</p>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <% if @weather_data[:extended_forecast]&.any? %>
+    <div class="flex flex-col gap-4">
+      <h2 class="text-2xl font-bold">Forecast for the Week</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <% @weather_data[:extended_forecast].each do |day| %>
+          <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+            <h3 class="font-bold text-lg mb-2"><%= day[:date].strftime("%A, %b %d") %></h3>
+
+            <div class="flex justify-between items-center mb-3">
+              <div>
+                <% if day[:high] %>
+                  <p class="text-sm text-gray-600">High</p>
+                  <p class="text-2xl font-bold text-red-600"><%= day[:high] %>°F</p>
+                <% end %>
+              </div>
+              <div>
+                <% if day[:low] %>
+                  <p class="text-sm text-gray-600">Low</p>
+                  <p class="text-2xl font-bold text-blue-600"><%= day[:low] %>°F</p>
+                <% end %>
+              </div>
+            </div>
+
+            <% if day[:icon] %>
+              <div class="mb-2 flex justify-center">
+                <img src="<%= day[:icon] %>" alt="Weather icon" class="w-16 h-16">
+              </div>
+            <% end %>
+
+            <% if day[:day_forecast] %>
+              <p class="text-sm text-gray-700 mb-1">
+                <span class="font-semibold">Day:</span> <%= day[:day_forecast] %>
+              </p>
+            <% end %>
+
+            <% if day[:night_forecast] %>
+              <p class="text-sm text-gray-700">
+                <span class="font-semibold">Night:</span> <%= day[:night_forecast] %>
+              </p>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <% if @weather_data[:timestamp] %>
+    <div class="pt-4 border-t border-gray-200">
+      <p class="text-sm text-gray-600">
+        Last updated: <%= Time.parse(@weather_data[:timestamp]).strftime("%B %d, %Y at %I:%M %p") rescue "N/A" %>
+      </p>
+      <% if @weather_data[:from_cache] %>
+        <p class="text-sm text-yellow-600 mt-1">
+          This data is cached and will be refreshed in up to 30 minutes
+        </p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= link_to "Search Again", root_path, class: "bg-blue-600 text-white p-4 rounded-md w-fit hover:bg-blue-700 transition-colors" %>
+
+</section>
